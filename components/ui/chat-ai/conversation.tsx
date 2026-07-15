@@ -114,7 +114,7 @@ export const ConversationContent = ({
         <AnimatedLegendList
           ref={flatListRef}
           data={messages}
-        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
           renderItem={renderItem || defaultRenderItem}
           keyExtractor={(item) => item.id}

@@ -102,6 +102,10 @@
 /* ─── Tailwind v4 color utilities ─────────────────────────────────
    bg-primary, text-foreground, border-border, etc. */
 @theme inline {
+  --font-sans: "BeVietnamPro_400Regular";
+  --font-body: "BeVietnamPro_400Regular";
+  --font-label: "BeVietnamPro_600SemiBold";
+  --font-heading: "BeVietnamPro_700Bold";
   --color-primary: rgb(var(--primary));
   --color-primary-foreground: rgb(var(--primary-foreground));
   --color-card: rgb(var(--card));

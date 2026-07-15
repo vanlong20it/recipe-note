@@ -12,10 +12,10 @@ module.exports = function (api) {
 
           alias: {
             '@': './',
-            'tailwind.config': './tailwind.config.js',
           },
         },
       ],
+      'react-native-worklets-core/plugin',
       'react-native-worklets/plugin',
     ],
   };

@@ -46,7 +46,7 @@ const buttonStyle = tva({
   },
 });
 const buttonTextStyle = tva({
-  base: 'web:select-none font-sans',
+  base: 'web:select-none font-label font-semibold',
   parentVariants: {
     variant: {
       default: 'text-primary-foreground',

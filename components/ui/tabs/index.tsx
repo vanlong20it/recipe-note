@@ -200,7 +200,7 @@ const TabsList = React.forwardRef<
   }, [selectedKey, orientation, children]);
 
   /**
-   * Native animated scroll handler (ONLY for iOS / Android)
+   * Native animated scroll handler for Android
    */
   const nativeScrollHandler =
     Platform.OS === 'web'
