@@ -2,7 +2,7 @@ import { Box } from '@/components/ui/box';
 import { Button, ButtonIcon, ButtonText } from '@/components/ui/button';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
-import { ArrowLeftIcon, EditIcon } from '@/components/ui/icon';
+import { ArrowLeftIcon, EditIcon, TrashIcon } from '@/components/ui/icon';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { ScrollView } from '@/components/ui/scroll-view';
 import { Text } from '@/components/ui/text';
@@ -13,9 +13,13 @@ import { RecipeImageGallery } from '@/src/features/recipes/components/recipe-ima
 import {
   getPictureControlLabel,
   getWhiteBalanceLabel,
+  activeDLightingOptions,
+  highIsoNoiseReductionOptions,
+  supportsExpeed7RecipeSettings,
 } from '@/src/features/recipes/settings/nikon-profile';
 import { useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
+import { Alert } from 'react-native';
 
 type RecipeDetailScreenProps = {
   readonly recipeId: string;
@@ -23,12 +27,40 @@ type RecipeDetailScreenProps = {
 
 export function RecipeDetailScreen({ recipeId }: RecipeDetailScreenProps) {
   const router = useRouter();
-  const { recipe, isLoading, error, refresh } = useRecipe(recipeId);
+  const { recipe, isLoading, error, refresh, remove } = useRecipe(recipeId);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string>();
   const goBack = useCallback(() => router.back(), [router]);
   const editRecipe = useCallback(
     () => router.push(`/recipe/${recipeId}/edit`),
     [recipeId, router]
   );
+  const deleteRecipe = useCallback(async () => {
+    setIsDeleting(true);
+    setDeleteError(undefined);
+
+    try {
+      await remove();
+      router.back();
+    } catch {
+      setDeleteError('Could not delete this recipe.');
+      setIsDeleting(false);
+    }
+  }, [remove, router]);
+  const confirmDelete = useCallback(() => {
+    Alert.alert(
+      'Delete recipe?',
+      `“${recipe?.name ?? 'This recipe'}” and its local files will be permanently deleted.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => void deleteRecipe(),
+        },
+      ]
+    );
+  }, [deleteRecipe, recipe?.name]);
 
   if (isLoading) {
     return <MessageState message="Loading recipe…" />;
@@ -158,6 +190,53 @@ export function RecipeDetailScreen({ recipeId }: RecipeDetailScreenProps) {
                 value={`${signed(settings.exposureCompensationFrom)} to ${signed(settings.exposureCompensationTo)} EV`}
               />
             </Section>
+
+            {supportsExpeed7RecipeSettings(recipe.cameraModelId) ? (
+              <Section title="EXPEED 7 shooting settings">
+                <SettingRow
+                  label="Active D-Lighting"
+                  value={optionLabel(activeDLightingOptions, settings.activeDLighting)}
+                />
+                <SettingRow
+                  label="High ISO NR"
+                  value={optionLabel(
+                    highIsoNoiseReductionOptions,
+                    settings.highIsoNoiseReduction
+                  )}
+                />
+                <SettingRow
+                  label="Grain"
+                  value={settings.grainStrength === null
+                    ? 'Not set'
+                    : `${settings.grainStrength} ${settings.grainSize ?? ''}`.trim()}
+                />
+                <SettingRow
+                  label="ISO"
+                  value={settings.autoIsoMaximum === null
+                    ? 'Not set'
+                    : `Auto, up to ISO ${settings.autoIsoMaximum}`}
+                />
+              </Section>
+            ) : null}
+
+            <VStack space="sm">
+              {deleteError ? (
+                <Text size="sm" className="text-center text-destructive">
+                  {deleteError}
+                </Text>
+              ) : null}
+              <Button
+                className="h-11"
+                variant="destructive"
+                isDisabled={isDeleting}
+                onPress={confirmDelete}
+              >
+                <ButtonIcon as={TrashIcon} />
+                <ButtonText>
+                  {isDeleting ? 'Deleting…' : 'Delete recipe'}
+                </ButtonText>
+              </Button>
+            </VStack>
           </VStack>
         </ScrollView>
       </VStack>
@@ -187,6 +266,14 @@ type SettingRowProps = {
   readonly label: string;
   readonly value: string;
 };
+
+function optionLabel(
+  options: readonly { readonly value: string; readonly label: string }[],
+  value: string | null
+) {
+  if (!value) return 'Not set';
+  return options.find((option) => option.value === value)?.label ?? value;
+}
 
 function SettingRow({ label, value }: SettingRowProps) {
   return (

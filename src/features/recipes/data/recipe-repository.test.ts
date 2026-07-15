@@ -1,4 +1,7 @@
-import { createRecipe } from '@/src/features/recipes/data/recipe-repository';
+import {
+  createRecipe,
+  deleteRecipe,
+} from '@/src/features/recipes/data/recipe-repository';
 import { expect, it, jest } from '@jest/globals';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { defaultNikonSettings } from '@/src/features/recipes/settings/nikon-profile';
@@ -102,5 +105,11 @@ it('creates a Nikon recipe with the selected camera model', async () => {
     'collection-id',
     'recipe-id',
     0
+  );
+
+  await deleteRecipe(db, 'recipe-id');
+  expect(runAsync).toHaveBeenLastCalledWith(
+    'DELETE FROM recipes WHERE id = ?',
+    'recipe-id'
   );
 });

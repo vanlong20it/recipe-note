@@ -31,12 +31,14 @@ import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { OptionChips } from '@/src/components/option-chips';
 import { SignedStepper } from '@/src/features/recipes/components/signed-stepper';
+import { NikonExpeed7SettingsFields } from '@/src/features/recipes/components/nikon-expeed7-settings-fields';
 import type { CreateRecipeValues } from '@/src/features/recipes/recipe-schema';
 import {
   exposureCompensationOptions,
   pictureControlOptions,
   presetSlotOptions,
   whiteBalanceOptions,
+  supportsExpeed7RecipeSettings,
 } from '@/src/features/recipes/settings/nikon-profile';
 import {
   Controller,
@@ -60,6 +62,10 @@ export function NikonSettingsFields({
   const pictureControl = useWatch({
     control,
     name: 'settings.pictureControl',
+  });
+  const cameraModelId = useWatch({
+    control,
+    name: 'cameraModelId',
   });
   const whiteBalance = useWatch({
     control,
@@ -306,7 +312,7 @@ export function NikonSettingsFields({
             WB fine-tune
           </Heading>
           <Text size="sm" className="text-muted-foreground">
-            Enter a value or adjust in 0.5 steps, up to six from center.
+            Enter a value or adjust in 0.25 steps, up to six from center.
           </Text>
         </VStack>
         <Controller
@@ -318,7 +324,7 @@ export function NikonSettingsFields({
               value={value}
               minimum={-6}
               maximum={6}
-              step={0.5}
+              step={0.25}
               isEditable
               positivePrefix="A"
               negativePrefix="B"
@@ -335,7 +341,7 @@ export function NikonSettingsFields({
               value={value}
               minimum={-6}
               maximum={6}
-              step={0.5}
+              step={0.25}
               isEditable
               positivePrefix="G"
               negativePrefix="M"
@@ -369,6 +375,10 @@ export function NikonSettingsFields({
           />
         </HStack>
       </VStack>
+
+      {supportsExpeed7RecipeSettings(cameraModelId) ? (
+        <NikonExpeed7SettingsFields control={control} errors={errors} />
+      ) : null}
     </VStack>
   );
 }

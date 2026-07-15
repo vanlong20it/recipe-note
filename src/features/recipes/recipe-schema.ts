@@ -1,14 +1,14 @@
 import { z } from 'zod';
 import {
+  ACTIVE_D_LIGHTING_VALUES,
+  GRAIN_SIZE_VALUES,
+  HIGH_ISO_NR_VALUES,
   PICTURE_CONTROL_VALUES,
   WHITE_BALANCE_VALUES,
 } from '@/src/features/recipes/settings/nikon-profile';
 
 const quarterStep = (minimum: number, maximum: number) =>
   z.number().min(minimum).max(maximum).multipleOf(0.25);
-
-const halfStep = (minimum: number, maximum: number) =>
-  z.number().min(minimum).max(maximum).multipleOf(0.5);
 
 const exposureEv = z
   .number({ error: 'Enter an EV value.' })
@@ -33,10 +33,15 @@ export const nikonSettingsSchema = z
     whiteBalance: z.enum(WHITE_BALANCE_VALUES),
     colorTemperature: z.number().int().min(2500).max(10000).nullable(),
     presetSlot: z.number().int().min(1).max(6).nullable(),
-    wbAmberBlue: halfStep(-6, 6),
-    wbGreenMagenta: halfStep(-6, 6),
+    wbAmberBlue: quarterStep(-6, 6),
+    wbGreenMagenta: quarterStep(-6, 6),
     exposureCompensationFrom: exposureEv,
     exposureCompensationTo: exposureEv,
+    activeDLighting: z.enum(ACTIVE_D_LIGHTING_VALUES).nullable(),
+    highIsoNoiseReduction: z.enum(HIGH_ISO_NR_VALUES).nullable(),
+    grainStrength: z.number().int().min(0).max(3).nullable(),
+    grainSize: z.enum(GRAIN_SIZE_VALUES).nullable(),
+    autoIsoMaximum: z.number().int().min(100).max(204800).nullable(),
   })
   .superRefine((settings, context) => {
     if (

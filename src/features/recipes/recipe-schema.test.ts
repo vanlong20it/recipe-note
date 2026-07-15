@@ -44,7 +44,7 @@ it('rejects Picture Control values outside Nikon quarter steps', () => {
   ).toBe(false);
 });
 
-it('accepts half steps for WB fine-tune', () => {
+it('accepts quarter steps for WB fine-tune', () => {
   expect(
     nikonSettingsSchema.safeParse({
       ...defaultNikonSettings,
@@ -57,8 +57,9 @@ it('accepts half steps for WB fine-tune', () => {
     nikonSettingsSchema.safeParse({
       ...defaultNikonSettings,
       wbAmberBlue: 0.25,
+      wbGreenMagenta: -0.25,
     }).success
-  ).toBe(false);
+  ).toBe(true);
 });
 
 it('validates the Nikon exposure compensation range', () => {

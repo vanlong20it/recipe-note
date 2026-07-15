@@ -35,8 +35,7 @@ export function deleteRecipeAttachmentFiles(
   for (const attachment of attachments) {
     try {
       const file = new File(attachment.uri);
-      const directory = file.parentDirectory;
-      if (directory.exists) directory.delete();
+      if (file.exists) file.delete();
     } catch {
       // Cleanup is best-effort; SQLite remains the source of truth.
     }

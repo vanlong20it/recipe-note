@@ -7,6 +7,11 @@ export type RecipeSummary = {
   cameraName: string;
   pictureControl: string | null;
   whiteBalance: string | null;
+  wbAmberBlue: number;
+  wbGreenMagenta: number;
+  exposureCompensationFrom: number;
+  exposureCompensationTo: number;
+  previewImageUri: string | null;
   updatedAt: number;
 };
 

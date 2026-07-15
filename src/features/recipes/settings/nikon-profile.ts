@@ -81,6 +81,51 @@ export const presetSlotOptions = [1, 2, 3, 4, 5, 6].map((value) => ({
   label: `d-${value}`,
 }));
 
+export const ACTIVE_D_LIGHTING_VALUES = [
+  'off',
+  'low',
+  'normal',
+  'high',
+  'extra-high',
+  'auto',
+] as const;
+
+export const activeDLightingOptions = ACTIVE_D_LIGHTING_VALUES.map((value) => ({
+  value,
+  label: value === 'extra-high'
+    ? 'Extra high'
+    : value.charAt(0).toUpperCase() + value.slice(1),
+}));
+
+export const HIGH_ISO_NR_VALUES = ['off', 'low', 'normal', 'high'] as const;
+
+export const highIsoNoiseReductionOptions = HIGH_ISO_NR_VALUES.map((value) => ({
+  value,
+  label: value.charAt(0).toUpperCase() + value.slice(1),
+}));
+
+export const GRAIN_SIZE_VALUES = ['small', 'medium', 'large'] as const;
+
+export const grainSizeOptions = GRAIN_SIZE_VALUES.map((value) => ({
+  value,
+  label: value.charAt(0).toUpperCase() + value.slice(1),
+}));
+
+export const grainStrengthOptions = [0, 1, 2, 3].map((value) => ({
+  value: String(value),
+  label: String(value),
+}));
+
+const EXPEED_7_CAMERA_MODEL_IDS = new Set([
+  'nikon-zf',
+  'nikon-z5ii',
+  'nikon-z6iii',
+  'nikon-z8',
+  'nikon-z9',
+  'nikon-z50ii',
+  'nikon-zr',
+]);
+
 export const exposureCompensationOptions = Array.from(
   { length: 19 },
   (_, index) => {
@@ -110,7 +155,16 @@ export const defaultNikonSettings = {
   wbGreenMagenta: 0,
   exposureCompensationFrom: 0,
   exposureCompensationTo: 0,
+  activeDLighting: null,
+  highIsoNoiseReduction: null,
+  grainStrength: null,
+  grainSize: 'small' as (typeof GRAIN_SIZE_VALUES)[number],
+  autoIsoMaximum: null,
 };
+
+export function supportsExpeed7RecipeSettings(cameraModelId: string) {
+  return EXPEED_7_CAMERA_MODEL_IDS.has(cameraModelId);
+}
 
 export function getPictureControlLabel(value: string | null) {
   if (!value) return 'Not set';

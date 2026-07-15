@@ -20,6 +20,17 @@ export function listRecipes(db: SQLiteDatabase) {
       camera_brands.name || ' ' || camera_models.name AS cameraName,
       json_extract(recipes.settings_json, '$.pictureControl') AS pictureControl,
       json_extract(recipes.settings_json, '$.whiteBalance') AS whiteBalance,
+      COALESCE(json_extract(recipes.settings_json, '$.wbAmberBlue'), 0) AS wbAmberBlue,
+      COALESCE(json_extract(recipes.settings_json, '$.wbGreenMagenta'), 0) AS wbGreenMagenta,
+      COALESCE(json_extract(recipes.settings_json, '$.exposureCompensationFrom'), 0) AS exposureCompensationFrom,
+      COALESCE(json_extract(recipes.settings_json, '$.exposureCompensationTo'), 0) AS exposureCompensationTo,
+      (
+        SELECT recipe_images.thumbnail_uri
+        FROM recipe_images
+        WHERE recipe_images.recipe_id = recipes.id
+        ORDER BY recipe_images.sort_order, recipe_images.created_at
+        LIMIT 1
+      ) AS previewImageUri,
       recipes.updated_at AS updatedAt
     FROM recipes
     JOIN camera_models ON camera_models.id = recipes.camera_model_id
@@ -45,6 +56,17 @@ export async function getRecipeById(db: SQLiteDatabase, id: string) {
       camera_brands.name || ' ' || camera_models.name AS cameraName,
       json_extract(recipes.settings_json, '$.pictureControl') AS pictureControl,
       json_extract(recipes.settings_json, '$.whiteBalance') AS whiteBalance,
+      COALESCE(json_extract(recipes.settings_json, '$.wbAmberBlue'), 0) AS wbAmberBlue,
+      COALESCE(json_extract(recipes.settings_json, '$.wbGreenMagenta'), 0) AS wbGreenMagenta,
+      COALESCE(json_extract(recipes.settings_json, '$.exposureCompensationFrom'), 0) AS exposureCompensationFrom,
+      COALESCE(json_extract(recipes.settings_json, '$.exposureCompensationTo'), 0) AS exposureCompensationTo,
+      (
+        SELECT recipe_images.thumbnail_uri
+        FROM recipe_images
+        WHERE recipe_images.recipe_id = recipes.id
+        ORDER BY recipe_images.sort_order, recipe_images.created_at
+        LIMIT 1
+      ) AS previewImageUri,
       recipes.settings_schema_version AS settingsSchemaVersion,
       recipes.settings_json AS settingsJson,
       recipes.created_at AS createdAt,
@@ -127,7 +149,7 @@ export async function createRecipe(
         is_favorite,
         created_at,
         updated_at
-      ) VALUES (?, ?, ?, ?, 3, ?, 0, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, 4, ?, 0, ?, ?)`,
       idRow.id,
       values.cameraModelId,
       values.name,
@@ -154,7 +176,7 @@ export async function updateRecipe(
   await db.withTransactionAsync(async () => {
     await db.runAsync(
       `UPDATE recipes
-       SET camera_model_id = ?, name = ?, description = ?, settings_schema_version = 3,
+       SET camera_model_id = ?, name = ?, description = ?, settings_schema_version = 4,
            settings_json = ?, updated_at = ?
        WHERE id = ?`,
       values.cameraModelId,
@@ -170,6 +192,10 @@ export async function updateRecipe(
   });
 
   return id;
+}
+
+export function deleteRecipe(db: SQLiteDatabase, id: string) {
+  return db.runAsync('DELETE FROM recipes WHERE id = ?', id);
 }
 
 async function replaceRecipeImages(

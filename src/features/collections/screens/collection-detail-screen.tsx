@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/form-control';
 import { Heading } from '@/components/ui/heading';
 import { HStack } from '@/components/ui/hstack';
-import { ArrowLeftIcon, EditIcon } from '@/components/ui/icon';
+import { ArrowLeftIcon, EditIcon, TrashIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { Text } from '@/components/ui/text';
@@ -26,7 +26,7 @@ import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import type { ViewStyle } from 'react-native';
+import { Alert, type ViewStyle } from 'react-native';
 
 type CollectionDetailScreenProps = {
   readonly collectionId: string;
@@ -40,10 +40,12 @@ export function CollectionDetailScreen({
   collectionId,
 }: CollectionDetailScreenProps) {
   const router = useRouter();
-  const { collection, isLoading, error, refresh, save } =
+  const { collection, isLoading, error, refresh, save, remove } =
     useCollection(collectionId);
   const [isEditing, setIsEditing] = useState(false);
   const [submitError, setSubmitError] = useState<string>();
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string>();
   const {
     control,
     handleSubmit,
@@ -81,6 +83,32 @@ export function CollectionDetailScreen({
     },
     [save]
   );
+  const deleteCollection = useCallback(async () => {
+    setIsDeleting(true);
+    setDeleteError(undefined);
+
+    try {
+      await remove();
+      router.back();
+    } catch {
+      setDeleteError('Could not delete this collection.');
+      setIsDeleting(false);
+    }
+  }, [remove, router]);
+  const confirmDelete = useCallback(() => {
+    Alert.alert(
+      'Delete collection?',
+      `“${collection?.name ?? 'This collection'}” will be deleted. Its recipes will remain in your library.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => void deleteCollection(),
+        },
+      ]
+    );
+  }, [collection?.name, deleteCollection]);
   const openRecipe = useCallback(
     (recipeId: string) => router.push(`/recipe/${recipeId}`),
     [router]
@@ -91,10 +119,12 @@ export function CollectionDetailScreen({
         id={item.id}
         name={item.name}
         description={item.description}
-        cameraName={item.cameraName}
-        pictureControl={item.pictureControl}
         whiteBalance={item.whiteBalance}
-        updatedAt={item.updatedAt}
+        wbAmberBlue={item.wbAmberBlue}
+        wbGreenMagenta={item.wbGreenMagenta}
+        exposureCompensationFrom={item.exposureCompensationFrom}
+        exposureCompensationTo={item.exposureCompensationTo}
+        previewImageUri={item.previewImageUri}
         onPress={openRecipe}
       />
     ),
@@ -228,6 +258,26 @@ export function CollectionDetailScreen({
                 Add this collection when creating or editing a recipe.
               </Text>
             </Box>
+          }
+          ListFooterComponent={
+            <VStack className="pt-8" space="sm">
+              {deleteError ? (
+                <Text size="sm" className="text-center text-destructive">
+                  {deleteError}
+                </Text>
+              ) : null}
+              <Button
+                className="h-11"
+                variant="destructive"
+                isDisabled={isDeleting}
+                onPress={confirmDelete}
+              >
+                <ButtonIcon as={TrashIcon} />
+                <ButtonText>
+                  {isDeleting ? 'Deleting…' : 'Delete collection'}
+                </ButtonText>
+              </Button>
+            </VStack>
           }
           contentContainerStyle={listContentStyle}
           style={listStyle}

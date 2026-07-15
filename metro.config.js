@@ -2,7 +2,7 @@ const { getDefaultConfig } = require('expo/metro-config');
 const { withNativewind } = require('nativewind/metro');
 
 const config = getDefaultConfig(__dirname);
-config.resolver.assetExts.push('wasm');
+config.resolver.assetExts.push('wasm', 'np3');
 
 // Polyfill buffer for react-native-svg
 config.resolver.extraNodeModules = {

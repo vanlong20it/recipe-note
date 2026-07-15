@@ -26,12 +26,12 @@ describe('migrateDatabase', () => {
 
     await migrateDatabase(db);
 
-    expect(withTransactionAsync).toHaveBeenCalledTimes(5);
-    expect(execAsync).toHaveBeenCalledWith('PRAGMA user_version = 5');
+    expect(withTransactionAsync).toHaveBeenCalledTimes(7);
+    expect(execAsync).toHaveBeenCalledWith('PRAGMA user_version = 7');
   });
 
   it('does not reapply the current migration', async () => {
-    const { db, withTransactionAsync } = createDatabase(5);
+    const { db, withTransactionAsync } = createDatabase(7);
 
     await migrateDatabase(db);
 

@@ -139,4 +139,19 @@ export const migrations: readonly Migration[] = [
         ON filter_presets(updated_at DESC);
     `,
   },
+  {
+    version: 6,
+    sql: `
+      DROP TABLE IF EXISTS filter_presets;
+    `,
+  },
+  {
+    version: 7,
+    sql: `
+      CREATE TABLE seed_runs (
+        id TEXT PRIMARY KEY NOT NULL,
+        applied_at INTEGER NOT NULL
+      );
+    `,
+  },
 ];

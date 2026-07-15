@@ -1,6 +1,7 @@
 import type { CreateCollectionValues } from '@/src/features/collections/collection-schema';
 import type { CollectionDetail } from '@/src/features/collections/collection-types';
 import {
+  deleteCollection,
   getCollectionById,
   updateCollection,
 } from '@/src/features/collections/data/collection-repository';
@@ -33,6 +34,11 @@ export function useCollection(collectionId: string) {
     [collectionId, db, refresh]
   );
 
+  const remove = useCallback(async () => {
+    await deleteCollection(db, collectionId);
+    setCollection(null);
+  }, [collectionId, db]);
+
   useFocusEffect(
     useCallback(() => {
       void refresh();
@@ -45,5 +51,6 @@ export function useCollection(collectionId: string) {
     error,
     refresh,
     save,
+    remove,
   };
 }

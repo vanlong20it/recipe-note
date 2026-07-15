@@ -95,10 +95,12 @@ export function HomeScreen() {
                   id={recipe.id}
                   name={recipe.name}
                   description={recipe.description}
-                  cameraName={recipe.cameraName}
-                  pictureControl={recipe.pictureControl}
                   whiteBalance={recipe.whiteBalance}
-                  updatedAt={recipe.updatedAt}
+                  wbAmberBlue={recipe.wbAmberBlue}
+                  wbGreenMagenta={recipe.wbGreenMagenta}
+                  exposureCompensationFrom={recipe.exposureCompensationFrom}
+                  exposureCompensationTo={recipe.exposureCompensationTo}
+                  previewImageUri={recipe.previewImageUri}
                   onPress={openRecipe}
                 />
               ))

@@ -63,6 +63,17 @@ export async function getCollectionById(
       camera_brands.name || ' ' || camera_models.name AS cameraName,
       json_extract(recipes.settings_json, '$.pictureControl') AS pictureControl,
       json_extract(recipes.settings_json, '$.whiteBalance') AS whiteBalance,
+      COALESCE(json_extract(recipes.settings_json, '$.wbAmberBlue'), 0) AS wbAmberBlue,
+      COALESCE(json_extract(recipes.settings_json, '$.wbGreenMagenta'), 0) AS wbGreenMagenta,
+      COALESCE(json_extract(recipes.settings_json, '$.exposureCompensationFrom'), 0) AS exposureCompensationFrom,
+      COALESCE(json_extract(recipes.settings_json, '$.exposureCompensationTo'), 0) AS exposureCompensationTo,
+      (
+        SELECT recipe_images.thumbnail_uri
+        FROM recipe_images
+        WHERE recipe_images.recipe_id = recipes.id
+        ORDER BY recipe_images.sort_order, recipe_images.created_at
+        LIMIT 1
+      ) AS previewImageUri,
       recipes.updated_at AS updatedAt
     FROM collection_recipes
     JOIN recipes ON recipes.id = collection_recipes.recipe_id
@@ -89,4 +100,8 @@ export function updateCollection(
     Date.now(),
     collectionId
   );
+}
+
+export function deleteCollection(db: SQLiteDatabase, collectionId: string) {
+  return db.runAsync('DELETE FROM collections WHERE id = ?', collectionId);
 }

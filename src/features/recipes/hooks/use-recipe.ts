@@ -1,4 +1,9 @@
-import { getRecipeById } from '@/src/features/recipes/data/recipe-repository';
+import {
+  deleteRecipe,
+  getRecipeById,
+} from '@/src/features/recipes/data/recipe-repository';
+import { deleteRecipeAttachmentFiles } from '@/src/features/recipes/attachments/recipe-attachment-files';
+import { deleteRecipeImageFiles } from '@/src/features/recipes/images/recipe-image-files';
 import type { RecipeDetail } from '@/src/features/recipes/recipe-types';
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -26,6 +31,15 @@ export function useRecipe(id?: string) {
     }
   }, [db, id]);
 
+  const remove = useCallback(async () => {
+    if (!id || !recipe) return;
+
+    await deleteRecipe(db, id);
+    deleteRecipeImageFiles(recipe.images);
+    deleteRecipeAttachmentFiles(recipe.attachments);
+    setRecipe(null);
+  }, [db, id, recipe]);
+
   useFocusEffect(
     useCallback(() => {
       void refresh();
@@ -37,5 +51,6 @@ export function useRecipe(id?: string) {
     isLoading: Boolean(id) && recipe === undefined && !error,
     error,
     refresh,
+    remove,
   };
 }

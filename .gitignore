@@ -35,3 +35,8 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+
+*.apk
+android/app/build/
+build/
+dist/

@@ -39,10 +39,12 @@ export function SearchScreen() {
         id={item.id}
         name={item.name}
         description={item.description}
-        cameraName={item.cameraName}
-        pictureControl={item.pictureControl}
         whiteBalance={item.whiteBalance}
-        updatedAt={item.updatedAt}
+        wbAmberBlue={item.wbAmberBlue}
+        wbGreenMagenta={item.wbGreenMagenta}
+        exposureCompensationFrom={item.exposureCompensationFrom}
+        exposureCompensationTo={item.exposureCompensationTo}
+        previewImageUri={item.previewImageUri}
         onPress={openRecipe}
       />
     ),

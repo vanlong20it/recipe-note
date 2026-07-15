@@ -1,11 +1,18 @@
 import { Box } from '@/components/ui/box';
+import {
+  ImageViewer,
+  ImageViewerCloseButton,
+  ImageViewerContent,
+  ImageViewerCounter,
+  ImageViewerTrigger,
+} from '@/components/ui/image-viewer';
 import { Pressable } from '@/components/ui/pressable';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import type { RecipeImage } from '@/src/features/recipes/recipe-types';
 import { FlashList } from '@shopify/flash-list';
 import { Image } from 'expo-image';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 type RecipeImageGalleryProps = {
@@ -20,6 +27,14 @@ export function RecipeImageGallery({
   const [selectedId, setSelectedId] = useState(images[0]?.id);
   const selectedImage =
     images.find((image) => image.id === selectedId) ?? images[0];
+  const viewerImages = useMemo(
+    () =>
+      images.map((image, index) => ({
+        url: image.uri,
+        alt: `${recipeName} sample photo ${index + 1}`,
+      })),
+    [images, recipeName]
+  );
 
   useEffect(() => {
     if (!images.some((image) => image.id === selectedId)) {
@@ -56,18 +71,37 @@ export function RecipeImageGallery({
 
   if (!selectedImage) return null;
 
+  const selectedIndex = images.findIndex(
+    (image) => image.id === selectedImage.id
+  );
+
   return (
     <VStack space="md">
-      <Box className="overflow-hidden rounded-3xl bg-muted">
-        <Image
-          accessibilityLabel={`${recipeName} sample photo`}
-          cachePolicy="memory-disk"
-          contentFit="cover"
-          source={selectedImage.uri}
-          style={styles.hero}
-          transition={180}
-        />
-      </Box>
+      <ImageViewer
+        key={selectedImage.id}
+        images={viewerImages}
+        initialIndex={Math.max(selectedIndex, 0)}
+      >
+        <ImageViewerTrigger
+          accessibilityLabel={`Preview ${recipeName} sample photo`}
+          accessibilityRole="button"
+        >
+          <Box className="overflow-hidden rounded-3xl bg-muted">
+            <Image
+              accessibilityLabel={`${recipeName} sample photo`}
+              cachePolicy="memory-disk"
+              contentFit="cover"
+              source={selectedImage.uri}
+              style={styles.hero}
+              transition={180}
+            />
+          </Box>
+        </ImageViewerTrigger>
+        <ImageViewerContent>
+          <ImageViewerCloseButton />
+          {images.length > 1 ? <ImageViewerCounter /> : null}
+        </ImageViewerContent>
+      </ImageViewer>
       {images.length > 1 ? (
         <Box className="h-20">
           <FlashList

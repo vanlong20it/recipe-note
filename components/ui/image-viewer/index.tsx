@@ -8,6 +8,7 @@ import {
   Dimensions,
   TouchableOpacity,
   FlatList,
+  type GestureResponderEvent,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -81,9 +82,9 @@ interface ImageViewerProps {
   children?: React.ReactNode;
 }
 
-interface ImageViewerTriggerProps {
+interface ImageViewerTriggerProps
+  extends React.ComponentPropsWithoutRef<typeof Pressable> {
   children: React.ReactNode;
-  onPress?: () => void;
 }
 
 // Context for ImageViewer - with default values to prevent errors
@@ -581,8 +582,8 @@ const ImageViewerTrigger = React.forwardRef<
 >(function ImageViewerTrigger({ children, onPress, ...props }, ref) {
   const { open } = useImageViewerContext();
 
-  const handlePress = useCallback(() => {
-    onPress?.();
+  const handlePress = useCallback((event: GestureResponderEvent) => {
+    onPress?.(event);
     open();
   }, [onPress, open]);
 

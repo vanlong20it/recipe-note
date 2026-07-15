@@ -94,11 +94,6 @@ export default function RootLayout() {
               >
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="collection/[id]" />
-                <Stack.Screen name="editor/rotate" />
-                <Stack.Screen name="editor/filter" />
-                <Stack.Screen name="export/batch" />
-                <Stack.Screen name="photobooth/index" />
-                <Stack.Screen name="face-effects/index" />
                 <Stack.Screen
                   name="recipe/new"
                   options={{

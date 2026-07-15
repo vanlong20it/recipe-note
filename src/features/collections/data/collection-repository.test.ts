@@ -1,4 +1,5 @@
 import {
+  deleteCollection,
   getCollectionById,
   updateCollection,
 } from '@/src/features/collections/data/collection-repository';
@@ -41,6 +42,12 @@ it('loads a collection with recipes and updates its name', async () => {
     expect.stringContaining('UPDATE collections'),
     'Street',
     expect.any(Number),
+    'collection-id'
+  );
+
+  await deleteCollection(db, 'collection-id');
+  expect(runAsync).toHaveBeenLastCalledWith(
+    'DELETE FROM collections WHERE id = ?',
     'collection-id'
   );
 });
